@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>India in a Cup — Indian Coffee Discovery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:      #1a0e08;
+    --espresso: #2c1a0e;
+    --roast:    #5c3317;
+    --clay:     #9b5e3a;
+    --latte:    #c8956c;
+    --cream:    #f5ead8;
+    --parchment:#fdf6ec;
+    --mist:     #e8ddd0;
+    --accent:   #c0392b;
+    --green:    #3d6b4f;
+    --gold:     #b8860b;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 3rem 2rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .masthead::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0; right: 0;
+    height: 40px;
+    background: var(--parchment);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .masthead-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+    align-items: end;
+  }
+  .masthead-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--latte);
+    margin-bottom: 0.6rem;
+  }
+  .masthead-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--cream);
+  }
+  .masthead-title em {
+    font-style: italic;
+    color: var(--latte);
+  }
+  .masthead-sub {
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--mist);
+    margin-top: 0.8rem;
+    max-width: 480px;
+    line-height: 1.6;
+  }
+  .masthead-stats {
+    display: flex;
+    gap: 1.5rem;
+    flex-direction: column;
+    align-items: flex-end;
+    padding-bottom: 0.5rem;
+  }
+  .stat {
+    text-align: right;
+  }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--latte);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--mist);
+    opacity: 0.7;
+  }
+
+  /* ── NAV TABS ── */
+  .tab-nav {
+    background: var(--espresso);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--roast);
+  }
+  .tab-nav-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    padding: 0 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--latte);
+    background: none;
+    border: none;
+    padding: 1rem 1.4rem;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+    top: 2px;
+  }
+  .tab-btn:hover { color: var(--cream); }
+  .tab-btn.active {
+    color: var(--cream);
+    border-bottom-color: var(--latte);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2.5rem 2rem 4rem;
+  }
+
+  /* ── PANELS ── */
+  .panel { display: none; animation: fadeUp 0.35s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    padding: 1.2rem 1.5rem;
+    background: var(--cream);
+    border-radius: 4px;
+    border: 1px solid var(--mist);
+  }
+  .filter-bar label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--clay);
+    align-self: center;
+    flex-shrink: 0;
+  }
+  .filter-bar select, .filter-bar input {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    background: var(--parchment);
+    border: 1px solid var(--mist);
+    color: var(--ink);
+    padding: 0.45rem 0.8rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .filter-bar select:focus, .filter-bar input:focus {
+    outline: none;
+    border-color: var(--clay);
+  }
+  .filter-bar input { min-width: 200px; }
+  .filter-clear {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    background: none;
+    border: 1px solid var(--mist);
+    color: var(--clay);
+    padding: 0.45rem 0.9rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-left: auto;
+  }
+  .filter-clear:hover { background: var(--mist); }
+
+  /* ── RESULT COUNT ── */
+  .result-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--clay);
+    margin-bottom: 1.2rem;
+  }
+
+  /* ── CARDS GRID ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.2rem;
+  }
+
+  .card {
+    background: var(--parchment);
+    border: 1px solid var(--mist);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    cursor: pointer;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(44,26,14,0.12);
+    border-color: var(--latte);
+  }
+  .card-stripe {
+    height: 4px;
+    background: var(--latte);
+  }
+  .card-stripe.arabica   { background: var(--green); }
+  .card-stripe.robusta   { background: var(--clay); }
+  .card-stripe.excelsa   { background: var(--gold); }
+  .card-stripe.light     { background: #d4a95a; }
+  .card-stripe.medium    { background: var(--clay); }
+  .card-stripe.dark      { background: var(--roast); }
+  .card-stripe.estate    { background: var(--green); }
+  .card-stripe.roaster   { background: var(--accent); }
+
+  .card-body { padding: 1.2rem 1.3rem; }
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.7rem;
+  }
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 2px;
+    background: var(--cream);
+    color: var(--roast);
+    border: 1px solid var(--mist);
+    white-space: nowrap;
+  }
+  .tag.species  { background: #e8f0eb; color: var(--green); border-color: #c5dbc9; }
+  .tag.process  { background: #f0e8e0; color: var(--clay);  border-color: #dcc8b4; }
+  .tag.roast    { background: #ede3d8; color: var(--roast); border-color: #d4bfa8; }
+  .tag.region   { background: #e8ddd0; color: var(--espresso); border-color: #c8baa8; }
+  .tag.altitude { background: #e4edf0; color: #2c5f6e; border-color: #bcd4dc; }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--espresso);
+    margin-bottom: 0.3rem;
+  }
+  .card-subtitle {
+    font-size: 0.78rem;
+    color: var(--clay);
+    font-weight: 300;
+    margin-bottom: 0.7rem;
+  }
+  .card-notes {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    color: var(--roast);
+    font-style: italic;
+  }
+  .card-footer {
+    padding: 0.7rem 1.3rem;
+    border-top: 1px solid var(--mist);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--clay);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .card-link:hover { opacity: 1; color: var(--roast); }
+  .card-alt {
+    font-size: 0.72rem;
+    color: var(--clay);
+    font-weight: 300;
+  }
+
+  /* ── TABLE VIEW (varieties / glossary) ── */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--mist);
+    border-radius: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: var(--espresso);
+    color: var(--cream);
+    padding: 0.85rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--mist);
+    transition: background 0.15s;
+  }
+  tbody tr:nth-child(even) { background: var(--cream); }
+  tbody tr:hover { background: #ede0ce; }
+  tbody td {
+    padding: 0.75rem 1rem;
+    color: var(--ink);
+    line-height: 1.5;
+    vertical-align: top;
+  }
+  tbody td:first-child {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: var(--espresso);
+  }
+  .pill {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border-radius: 2px;
+    margin: 1px;
+  }
+  .pill.arabica  { background: #e8f0eb; color: var(--green); }
+  .pill.robusta  { background: #f0e8e0; color: var(--clay); }
+  .pill.excelsa  { background: #f5f0e0; color: var(--gold); }
+
+  /* ── SECTION HEADERS ── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 1.2rem;
+    margin-bottom: 1.8rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid var(--mist);
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--espresso);
+  }
+  .section-title em { font-style: italic; color: var(--clay); }
+  .section-desc {
+    font-size: 0.82rem;
+    color: var(--clay);
+    font-weight: 300;
+    line-height: 1.6;
+    max-width: 560px;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--clay);
+  }
+  .empty-state p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-style: italic;
+  }
+
+  /* ── MODAL ── */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(26,14,8,0.75);
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+    padding: 2rem;
+    overflow-y: auto;
+  }
+  .modal-bg.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: var(--parchment);
+    border-radius: 4px;
+    max-width: 680px;
+    width: 100%;
+    margin-top: 2rem;
+    overflow: hidden;
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(20px); }
+    to   { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-stripe { height: 6px; background: var(--latte); }
+  .modal-header {
+    padding: 1.8rem 2rem 1rem;
+    border-bottom: 1px solid var(--mist);
+  }
+  .modal-close {
+    float: right;
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: var(--clay);
+    cursor: pointer;
+    line-height: 1;
+    margin-top: -0.2rem;
+  }
+  .modal-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--latte);
+    margin-bottom: 0.4rem;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    font-weight: 800;
+    color: var(--espresso);
+    line-height: 1.2;
+  }
+  .modal-body { padding: 1.5rem 2rem 2rem; }
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .modal-field label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--clay);
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+  .modal-field p {
+    font-size: 0.85rem;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .modal-notes {
+    background: var(--cream);
+    border-left: 3px solid var(--latte);
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 3px 3px 0;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--roast);
+    line-height: 1.6;
+    margin-top: 1rem;
+  }
+  .modal-url {
+    margin-top: 1.2rem;
+  }
+  .modal-url a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--clay);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ── ABOUT BANNER ── */
+  .about-banner {
+    background: var(--espresso);
+    color: var(--cream);
+    border-radius: 4px;
+    padding: 2rem 2.5rem;
+    margin-top: 2.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 2rem;
+  }
+  .about-banner h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--latte);
+    margin-bottom: 0.5rem;
+  }
+  .about-banner p {
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: var(--mist);
+    line-height: 1.65;
+  }
+
+  @media (max-width: 700px) {
+    .masthead-inner { grid-template-columns: 1fr; }
+    .masthead-stats { flex-direction: row; align-items: flex-start; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .modal-grid { grid-template-columns: 1fr; }
+    .about-banner { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <p class="masthead-eyebrow">Indian Coffee Discovery</p>
+      <h1 class="masthead-title">India<br><em>in a Cup</em></h1>
+      <p class="masthead-sub">Explore estates, roasters, bean varieties and specific roasts from across India's specialty coffee landscape — from the Western Ghats to the Eastern Ghats.</p>
+    </div>
+    <div class="masthead-stats">
+      <div class="stat"><div class="stat-num">70+</div><div class="stat-label">Named Products</div></div>
+      <div class="stat"><div class="stat-num">38</div><div class="stat-label">Estates</div></div>
+      <div class="stat"><div class="stat-num">20</div><div class="stat-label">Bean Varieties</div></div>
+    </div>
+  </div>
+</header>
+
+<!-- TAB NAV -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" data-tab="products">Roasts & Products</button>
+    <button class="tab-btn" data-tab="estates">Estates</button>
+    <button class="tab-btn" data-tab="roasters">Roasters</button>
+    <button class="tab-btn" data-tab="varieties">Bean Varieties</button>
+    <button class="tab-btn" data-tab="processes">Processing Methods</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- ═══ PRODUCTS PANEL ═══ -->
+  <div class="panel active" id="panel-products">
+    <div class="section-header">
+      <h2 class="section-title">Roasts & <em>Products</em></h2>
+    </div>
+    <p class="section-desc">Specific named coffees from across the list — with estate, variety, altitude, process and tasting notes.</p>
+    <div class="filter-bar">
+      <label>Search</label>
+      <input type="text" id="prod-search" placeholder="name, notes, estate…">
+      <label>Region</label>
+      <select id="prod-region">
+        <option value="">All Regions</option>
+        <option>Chikmagalur</option>
+        <option>Coorg / Kodagu</option>
+        <option>Bababudangiri</option>
+        <option>Yercaud</option>
+        <option>Andhra Pradesh</option>
+        <option>Assam</option>
+        <option>Kerala</option>
+        <option>Karnataka</option>
+        <option>Kolli Hills</option>
+        <option>Nilgiris</option>
+      </select>
+      <label>Roast</label>
+      <select id="prod-roast">
+        <option value="">All Roasts</option>
+        <option>Light</option>
+        <option>Medium-Light</option>
+        <option>Medium</option>
+        <option>Medium-Dark</option>
+        <option>Dark</option>
+        <option>Omni</option>
+        <option>Filter</option>
+      </select>
+      <label>Process</label>
+      <select id="prod-process">
+        <option value="">All Processes</option>
+        <option>Washed</option>
+        <option>Natural</option>
+        <option>Honey</option>
+        <option>Anaerobic</option>
+        <option>Monsooned</option>
+        <option>Barrel Aged</option>
+        <option>Experimental</option>
+      </select>
+      <button class="filter-clear" id="prod-clear">Clear</button>
+    </div>
+    <p class="result-count" id="prod-count"></p>
+    <div class="cards-grid" id="prod-grid"></div>
+  </div>
+
+  <!-- ═══ ESTATES PANEL ═══ -->
+  <div class="panel" id="panel-estates">
+    <div class="section-header">
+      <h2 class="section-title">Estates & <em>Producers</em></h2>
+    </div>
+    <p class="section-desc">Coffee farms and growing estates across India — with altitude, varieties, and processing methods.</p>
+    <div class="filter-bar">
+      <label>Search</label>
+      <input type="text" id="est-search" placeholder="estate name, region…">
+      <label>State</label>
+      <select id="est-state">
+        <option value="">All States</option>
+        <option>Karnataka</option>
+        <option>Tamil Nadu</option>
+        <option>Kerala</option>
+        <option>Andhra Pradesh</option>
+        <option>Assam</option>
+        <option>Odisha</option>
+      </select>
+      <label>Variety</label>
+      <select id="est-variety">
+        <option value="">All Varieties</option>
+        <option>Chandragiri</option>
+        <option>S.795</option>
+        <option>SL-9</option>
+        <option>SL-28</option>
+        <option>Catuai</option>
+        <option>Robusta</option>
+        <option>Excelsa</option>
+        <option>Fine Robusta</option>
+      </select>
+      <button class="filter-clear" id="est-clear">Clear</button>
+    </div>
+    <p class="result-count" id="est-count"></p>
+    <div class="cards-grid" id="est-grid"></div>
+  </div>
+
+  <!-- ═══ ROASTERS PANEL ═══ -->
+  <div class="panel" id="panel-roasters">
+    <div class="section-header">
+      <h2 class="section-title">Roasters & <em>Brands</em></h2>
+    </div>
+    <p class="section-desc">Specialty roasters, estate brands, and coffee companies from the list.</p>
+    <div class="filter-bar">
+      <label>Search</label>
+      <input type="text" id="roas-search" placeholder="name, city, style…">
+      <button class="filter-clear" id="roas-clear">Clear</button>
+    </div>
+    <p class="result-count" id="roas-count"></p>
+    <div class="cards-grid" id="roas-grid"></div>
+  </div>
+
+  <!-- ═══ VARIETIES PANEL ═══ -->
+  <div class="panel" id="panel-varieties">
+    <div class="section-header">
+      <h2 class="section-title">Bean <em>Varieties</em></h2>
+    </div>
+    <p class="section-desc">Every cultivar and species found across the sites — from workhorse Chandragiri to experimental SL-28 and rare Excelsa.</p>
+    <div class="filter-bar">
+      <label>Species</label>
+      <select id="var-species">
+        <option value="">All Species</option>
+        <option>Arabica</option>
+        <option>Robusta</option>
+        <option>Excelsa</option>
+      </select>
+      <label>Search</label>
+      <input type="text" id="var-search" placeholder="variety name, region…">
+      <button class="filter-clear" id="var-clear">Clear</button>
+    </div>
+    <div class="table-wrap">
+      <table id="var-table">
+        <thead>
+          <tr>
+            <th>Variety</th>
+            <th>Species</th>
+            <th>Altitude</th>
+            <th>Regions</th>
+            <th>Flavour Profile</th>
+            <th>Disease Resistance</th>
+          </tr>
+        </thead>
+        <tbody id="var-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ PROCESSES PANEL ═══ -->
+  <div class="panel" id="panel-processes">
+    <div class="section-header">
+      <h2 class="section-title">Processing <em>Methods</em></h2>
+    </div>
+    <p class="section-desc">From classic washed to champagne fermentation and whiskey barrel ageing — every processing technique found in this list, explained.</p>
+    <div class="filter-bar">
+      <label>Category</label>
+      <select id="proc-cat">
+        <option value="">All Categories</option>
+        <option>Traditional</option>
+        <option>4th Wave</option>
+        <option>Experimental</option>
+      </select>
+      <label>Search</label>
+      <input type="text" id="proc-search" placeholder="method, flavour…">
+      <button class="filter-clear" id="proc-clear">Clear</button>
+    </div>
+    <div class="cards-grid" id="proc-grid"></div>
+  </div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal">
+    <div class="modal-stripe" id="modal-stripe"></div>
+    <div class="modal-header">
+      <button class="modal-close" id="modal-close">✕</button>
+      <p class="modal-eyebrow" id="modal-eyebrow"></p>
+      <h2 class="modal-title" id="modal-title"></h2>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+
+const products = [
+  {name:"Palace Field Estate Washed",roaster:"Agastya Coffee",estate:"Palace Field Estate",region:"Coorg / Kodagu",state:"Karnataka",variety:"Chandragiri",altitude:"~1,000 m",process:"Fully Washed, Patio Dried",roast:"Medium",notes:"Tamarind, chocolate, citrus acidity, spice, full body — a well-balanced, richly expressive washed Chandragiri.",url:"agastyacoffee.com"},
+  {name:"Aranya Gold",roaster:"Hunkal Estate Coffee",estate:"Thogarihunkal Estate",region:"Chikmagalur",state:"Karnataka",variety:"Chandragiri Arabica",altitude:"1,158 m (3,800 ft)",process:"Natural (Sun-dried)",roast:"Medium",notes:"Citrus, berries, floral, bright acidity, smooth sweetness — from 7 generations of passion on the Thogarihunkal Estate.",url:"hunkalestatecoffee.com"},
+  {name:"Project Pearl — Culture Naturals",roaster:"Subko",estate:"Ratnagiri Estate",region:"Chikmagalur",state:"Karnataka",variety:"Catuai",altitude:"~1,067 m",process:"Anaerobic / Culture Natural",roast:"Light (Filter)",notes:"Bright floral, fruity, complex; SCA 86+. Pichia and culture-driven anaerobic natural from Ratnagiri.",url:"subko.coffee"},
+  {name:"Project Pearl — Pichia Yeast Naturals",roaster:"Subko",estate:"Ratnagiri Estate",region:"Chikmagalur",state:"Karnataka",variety:"Catuai",altitude:"~1,067 m",process:"Pichia Anaerobic Natural",roast:"Medium (Espresso)",notes:"Complex, fermented, tropical fruit, lychee — espresso roast for Pichia-inoculated Ratnagiri Catuai.",url:"subko.coffee"},
+  {name:"Project 360 — Black Honey",roaster:"Subko × Badra Estates",estate:"Bettadakhan Estate",region:"Bababudangiri",state:"Karnataka",variety:"Arabica (S.795)",altitude:"1,097–1,433 m",process:"Black Honey",roast:"Medium-Light (Filter)",notes:"Sweet, innovative, complex stone fruit — a nod to Badra Estates' circular coffee cultivation philosophy.",url:"subko.coffee"},
+  {name:"Project Salawara Bros. — Lot 336",roaster:"Subko",estate:"Salawara Estate",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"~1,067 m",process:"Natural",roast:"Medium-Dark (Omni)",notes:"Rich, full-bodied, dark fruit, chocolate. Natural-process omniroast from Salawara.",url:"subko.coffee"},
+  {name:"Project Seven Sisters",roaster:"Subko",estate:"Dima Hasao farms",region:"Assam",state:"Assam",variety:"Arabica",altitude:"600–900 m",process:"Traditional Natural",roast:"Medium (Omni)",notes:"Fruity, winey, Northeast terroir. India's northeast origin brought to specialty.",url:"subko.coffee"},
+  {name:"Subko VLGE — Gurram Hand Washed",roaster:"Subko",estate:"VLGE Cooperative",region:"Andhra Pradesh",state:"Andhra Pradesh",variety:"Arabica (tribal)",altitude:"~800 m",process:"Hand Washed",roast:"Medium",notes:"Clean, sweet, juicy, light body — tribal farmers' cooperative in K. Thadiputtu village.",url:"subko.coffee"},
+  {name:"Riverdale Estate — Grape Naturals",roaster:"Subko × Riverdale",estate:"Riverdale Estate",region:"Yercaud",state:"Tamil Nadu",variety:"Arabica",altitude:"~1,515 m",process:"Natural (Grape)",roast:"Light",notes:"Grape, fruity, jammy, delicate. From one of Yercaud's pioneering estates.",url:"subko.coffee"},
+  {name:"Speciality Single Origin Chikmagalur",roaster:"Third Wave Coffee",estate:"Sourced estate",region:"Chikmagalur",state:"Karnataka",variety:"Arabica (100%)",altitude:"~1,000–1,500 m",process:"Washed",roast:"Medium",notes:"Stone fruit, raisins, honey, peach — hand-picked and sun-dried Arabica alongside pepper and cardamom.",url:"thirdwavecoffeeroasters.com"},
+  {name:"Speciality Single Origin Bababudangiri",roaster:"Third Wave Coffee",estate:"Sourced estate",region:"Bababudangiri",state:"Karnataka",variety:"Arabica",altitude:"1,200–1,700 m",process:"Washed",roast:"Medium",notes:"Mild, floral, chocolate, light body. High-grown Arabica from the birthplace of Indian coffee.",url:"thirdwavecoffeeroasters.com"},
+  {name:"Monsoon Malabar",roaster:"Third Wave Coffee",estate:"Malabar Coast",region:"Kerala / Karnataka",state:"Karnataka",variety:"Arabica (monsooned)",altitude:"Originally 900–1,400 m",process:"Monsooned (12–16 weeks)",roast:"Medium-Dark",notes:"Earthy, bold, musty, woody, very low acidity. The iconic Indian process.",url:"thirdwavecoffeeroasters.com"},
+  {name:"The Enchanter",roaster:"Toise Coffee",estate:"Kerehaklu Estate",region:"Chikmagalur",state:"Karnataka",variety:"SL-9",altitude:"1,143 m (3,750 ft)",process:"Thermal Shock Washed",roast:"Medium-Light",notes:"Prunes, honey, lychee, jasmine, sweet aromats, syrupy body. Complex from the moment it's ground.",url:"toise.coffee"},
+  {name:"The Classic",roaster:"Toise Coffee",estate:"Kerehaklu area",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"~1,100 m",process:"Washed",roast:"Medium",notes:"Balanced, chocolate, nuts — approachable and reliable Chikmagalur washed.",url:"toise.coffee"},
+  {name:"The Charmer",roaster:"Toise Coffee",estate:"Karnataka",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"~1,100 m",process:"Honey",roast:"Medium",notes:"Fruity, sweet, caramel body — honey process brings warmth and softness.",url:"toise.coffee"},
+  {name:"Live Wire",roaster:"Toise Coffee",estate:"Karnataka",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"~1,200 m",process:"Natural / Anaerobic",roast:"Light",notes:"Intense fruity, bright, complex — for those who want bold experimentation in a light roast.",url:"toise.coffee"},
+  {name:"The Oddball",roaster:"Toise Coffee",estate:"Karnataka",region:"Karnataka",state:"Karnataka",variety:"Excelsa / Robusta",altitude:"~900 m",process:"Fermented Natural",roast:"Medium",notes:"Funky, dark berries, earthy, rich — an unusual blend of Excelsa/Robusta character.",url:"toise.coffee"},
+  {name:"SL-28 CM Pulp Natural",roaster:"Genetics Coffee",estate:"Chikmagalur estate",region:"Chikmagalur",state:"Karnataka",variety:"SL-28",altitude:"~1,200 m",process:"Carbonic Maceration Honey",roast:"Light-Medium",notes:"Cranberry, litchi, rose, dark chocolate — showcasing SL-28's vibrant potential with CM.",url:"genetics.coffee"},
+  {name:"SL-28 Thermal Shock",roaster:"Genetics Coffee",estate:"Chikmagalur estate",region:"Chikmagalur",state:"Karnataka",variety:"SL-28",altitude:"~1,200 m",process:"Thermal Shock Washed",roast:"Light",notes:"Concorde grapes, tangerine, maple syrup, biscotti — a signature process from Bangalore.",url:"genetics.coffee"},
+  {name:"Excelsa — Sequential Ferment",roaster:"Genetics Coffee",estate:"Karnataka estate",region:"Karnataka",state:"Karnataka",variety:"Excelsa",altitude:"~900 m",process:"Sequential Ferment Natural",roast:"Medium",notes:"Dried prunes, black raisin, nougat, dark berries — Excelsa's rare complexity at its best.",url:"genetics.coffee"},
+  {name:"Blossom Naturals — 72h Culture",roaster:"Genetics Coffee",estate:"Chikmagalur estate",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"~1,100 m",process:"72h Culture Natural",roast:"Light",notes:"Juicy, floral, fruity, culture complexity — microbially driven natural process.",url:"genetics.coffee"},
+  {name:"Jack Sparrow — Rum Barrel Aged",roaster:"Genetics Coffee",estate:"Karnataka estate",region:"Karnataka",state:"Karnataka",variety:"Arabica / Robusta",altitude:"~1,000 m",process:"Rum Barrel Aged",roast:"Medium-Dark",notes:"Rum, vanilla, dark fruit, bold, sweet — one of Genetics Coffee's most popular experiments.",url:"genetics.coffee"},
+  {name:"Treasure of the Lost Ship — Whiskey Barrel",roaster:"Genetics Coffee",estate:"Karnataka estate",region:"Karnataka",state:"Karnataka",variety:"Arabica",altitude:"~1,100 m",process:"Whiskey Barrel Aged",roast:"Medium-Dark",notes:"Whiskey, oak, dark chocolate, complex — post-roast barrel aging for whiskey lovers.",url:"genetics.coffee"},
+  {name:"Wat-o-Melon CM Honey",roaster:"Genetics Coffee",estate:"Chikmagalur estate",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"~1,100 m",process:"Carbonic Maceration Honey",roast:"Medium-Light",notes:"Watermelon, tropical fruit, sweet honey — playful fruit-forward CM honey.",url:"genetics.coffee"},
+  {name:"Basant Bahar (Kanakadhara)",roaster:"Kumaradhara Coffee",estate:"Ratnagiri Estate",region:"Chikmagalur",state:"Karnataka",variety:"Catuai",altitude:"~1,067 m",process:"Anaerobic Culture (2-batch blend)",roast:"Light-Medium (Filter)",notes:"White tea, tropical fruits, red berries, bright acidity — a blend of two Ratnagiri lots that tastes like spring.",url:"kumaradharacoffee.com"},
+  {name:"Thogarihunkal HSD",roaster:"Kumaradhara Coffee",estate:"Thogarihunkal Estate",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"1,158 m",process:"Honey Sun Dried",roast:"Medium",notes:"Sweet, balanced, mild spice, caramel — the estate's own honey-process expression.",url:"kumaradharacoffee.com"},
+  {name:"Mysore Nuggets Extra Bold",roaster:"Kumaradhara Coffee",estate:"Karnataka estates",region:"Chikmagalur",state:"Karnataka",variety:"Mysore Nuggets Extra Bold (MNEB)",altitude:"900–1,600 m",process:"Washed",roast:"Medium",notes:"Rich, full-bodied, nutty, chocolate, mild acid — the classic Indian large-screen Arabica.",url:"kumaradharacoffee.com"},
+  {name:"Temple Mountain (Bettadakhan)",roaster:"Badra Coffee",estate:"Bettadakhan Estate",region:"Bababudangiri",state:"Karnataka",variety:"Arabica",altitude:"1,097–1,433 m",process:"Washed, raised-bed dried",roast:"Medium",notes:"Naturally mellow, sweet, balanced, smooth — 100% Arabica from the inner giris of Bababudangiri.",url:"badracoffee.com"},
+  {name:"Phenom — Champagne Fermentation",roaster:"Savorworks Roasters",estate:"Riverdale Estate",region:"Yercaud",state:"Tamil Nadu",variety:"Arabica",altitude:"~1,515 m",process:"Champagne Fermentation Natural",roast:"Light",notes:"Bright, champagne notes, floral, elegant acidity — a limited release from Yercaud.",url:"savorworksroasters.com"},
+  {name:"Blue Sky — Mixed Naturals 48h",roaster:"Savorworks Roasters",estate:"South India estate",region:"Karnataka",state:"Karnataka",variety:"Arabica",altitude:"~1,200 m",process:"48h Mixed Natural",roast:"Medium-Light",notes:"Fresh, fruity, tropical, clean natural — ripe cherries triple-washed before natural drying.",url:"savorworksroasters.com"},
+  {name:"Ol' Smoky — Cold Smoked",roaster:"Maverick & Farmer",estate:"Own Pollibetta Estate",region:"Coorg / Kodagu",state:"Karnataka",variety:"Arabica + Robusta",altitude:"~914 m",process:"Cold Smoked (post-roast)",roast:"Medium",notes:"Smoky, unique, bold, experimental — India's first artisanal cold-smoked coffee.",url:"maverickandfarmer.com"},
+  {name:"Lion's Mane Mushroom Coffee",roaster:"Maverick & Farmer",estate:"Own Pollibetta Estate",region:"Coorg / Kodagu",state:"Karnataka",variety:"Arabica + Lion's Mane",altitude:"~914 m",process:"Natural + Mushroom Infusion",roast:"Medium",notes:"Earthy, smooth, functional, subtle coffee base — India's first artisanal mushroom coffee.",url:"maverickandfarmer.com"},
+  {name:"Tall Dark Handsome",roaster:"Maverick & Farmer",estate:"Own Pollibetta Estate",region:"Coorg / Kodagu",state:"Karnataka",variety:"Arabica + Robusta",altitude:"~914 m",process:"Washed",roast:"Dark",notes:"Bold, full-bodied, bitter chocolate, classic dark roast. The full-city expression.",url:"maverickandfarmer.com"},
+  {name:"Modur Naturals",roaster:"Maverick & Farmer",estate:"Own Pollibetta Estate",region:"Coorg / Kodagu",state:"Karnataka",variety:"Arabica",altitude:"~914 m",process:"Natural",roast:"Medium",notes:"Fruity, sweet, natural process complexity from the Pollibetta estate.",url:"maverickandfarmer.com"},
+  {name:"Evanescence — Kerehaklu 37h Culture Washed",roaster:"Naivo",estate:"Kerehaklu Estate",region:"Chikmagalur",state:"Karnataka",variety:"SL-9",altitude:"1,143 m (3,750 ft)",process:"37h Culture Washed",roast:"Filter",notes:"Candied orange, honeysuckle, nectarine, tea rose — delicate and floral culture-washed SL-9.",url:"naivo.in"},
+  {name:"Berry Dawn — Baarbara Dual-Phase Naturals",roaster:"Naivo",estate:"Baarbara Estate",region:"Bababudangiri",state:"Karnataka",variety:"Arabica AAA",altitude:"1,372–1,524 m",process:"Dual-Phase Natural",roast:"Omni",notes:"Clove, mulberry, red grapes, strawberry — layered dual-phase natural from very high altitude Baarbara.",url:"naivo.in"},
+  {name:"BEWILD Anoxic Naturals — Fine Robusta",roaster:"Naivo",estate:"Poomale Estate",region:"Wayanad",state:"Kerala",variety:"Fine Robusta",altitude:"~700 m",process:"Anoxic Natural",roast:"Omni",notes:"Clove, jackfruit, nutmeg — specialty Fine Robusta from Kerala's Wayanad region.",url:"naivo.in"},
+  {name:"Cashews & Barley Sugar — Kerehaklu Pichia Fine Robusta",roaster:"Naivo",estate:"Kerehaklu Estate",region:"Chikmagalur",state:"Karnataka",variety:"Fine Robusta",altitude:"1,143 m",process:"25h Pichia Natural",roast:"Omni",notes:"Barley sugar, ginger, roasted cashews, white pepper — fine Robusta showing its specialty potential.",url:"naivo.in"},
+  {name:"Currant Affairs — Karadykan Naturals",roaster:"Naivo",estate:"Karadykan Estate",region:"Chikmagalur",state:"Karnataka",variety:"Arabica",altitude:"~1,067 m",process:"Natural",roast:"Omni",notes:"Apricot, black currant, blackberries, hazelnut — a naturally expressive Chikmagalur lot.",url:"naivo.in"},
+  {name:"Dragon Jam — Kolli Berri Anaerobic Naturals",roaster:"Naivo",estate:"Kolli Hills estate",region:"Kolli Hills",state:"Tamil Nadu",variety:"Arabica",altitude:"~1,000 m",process:"Anaerobic Natural",roast:"Omni",notes:"Barbados cherry, dragon fruit, jamun, mixed fruit jam — an explosion of tropical Indian fruit.",url:"naivo.in"},
+  {name:"Balanoor Chandragiri Washed",roaster:"Naivo",estate:"Balanoor Estate",region:"Chikmagalur",state:"Karnataka",variety:"Chandragiri",altitude:"~1,067 m",process:"Washed",roast:"Filter",notes:"Almonds, floral, gooseberries — clean and refined Chandragiri filter roast.",url:"naivo.in"},
+  {name:"Balanoor Vontekad Honey",roaster:"Naivo",estate:"Balanoor Estate",region:"Chikmagalur",state:"Karnataka",variety:"Vontekad",altitude:"~1,067 m",process:"Honey",roast:"Filter",notes:"Citrus blossom, golden raisin, honeydew — honey-process Vontekad from Sakleshpur.",url:"naivo.in"},
+  {name:"Kerehaklu Estate Red Honey Mavinahatti",roaster:"G-Shot Coffee Roastery",estate:"Kerehaklu Estate",region:"Chikmagalur",state:"Karnataka",variety:"SL-9",altitude:"1,143 m (3,750 ft)",process:"Red Honey",roast:"Medium",notes:"Sweet, fruity, balanced honey-process complexity from Kerehaklu's award-winning estate.",url:"gshotcoffeeroastery.com"},
+  {name:"Kerehaklu Sequential Culture Washed",roaster:"QBF Coffee",estate:"Kerehaklu Estate",region:"Chikmagalur",state:"Karnataka",variety:"SL-9",altitude:"1,143 m (3,750 ft)",process:"Sequential Culture Washed",roast:"Light (Filter)",notes:"Clean, bright, complex; culture-driven acidity. Microlot from the research-forward Kerehaklu.",url:"qbfcoffee.com"},
+  {name:"Pranoy's Pride Single Estate",roaster:"Marc's Coffees",estate:"Pranoy's Pride Estate",region:"Coorg / Kodagu",state:"Karnataka",variety:"Arabica",altitude:"~914 m",process:"Washed",roast:"Medium",notes:"Single estate, Coorg character, balanced — the signature expression of Pranoy's Pride.",url:"marcscoffees.com"},
+  {name:"Chandradhrona Mountain Arabica AA",roaster:"Corridor Seven",estate:"Chikmagalur high estate",region:"Chikmagalur",state:"Karnataka",variety:"Arabica AA",altitude:"1,524 m (5,000 ft)",process:"Washed (16h ferment, 10 days sun)",roast:"Light-Medium",notes:"Bright, floral, complex — mist-grown at 5,000 ft on the Chandradhrona Mountain.",url:"corridorseven.coffee"},
+];
+
+const estates = [
+  {name:"Palace Field Estate",region:"Coorg / Kodagu",state:"Karnataka",altFt:"~3,300",altM:"~1,000",varieties:"Chandragiri Arabica",processes:"Washed, Patio Dried",partners:"Agastya Coffee",notes:"Named for the erstwhile Haleri King's palace; father-son duo."},
+  {name:"Thogarihunkal Estate",region:"Chikmagalur",state:"Karnataka",altFt:"3,800",altM:"1,158",varieties:"Chandragiri Arabica",processes:"Natural (Sun-dried)",partners:"Hunkal Estate Coffee, Kumaradhara",notes:"7 generations of cultivation; 100% Arabica; Aranya Gold flagship product."},
+  {name:"Ratnagiri Estate",region:"Chikmagalur",state:"Karnataka",altFt:"~3,500",altM:"~1,067",varieties:"Catuai Arabica",processes:"Anaerobic, Sequential Culture, Washed",partners:"Subko, Kumaradhara (Basant Bahar)",notes:"Producer: Ashok Patre (3rd generation); benchmark for controlled fermentation in India."},
+  {name:"Badra Estates — Bettadakhan",region:"Bababudangiri",state:"Karnataka",altFt:"3,600–4,700",altM:"1,097–1,433",varieties:"Arabica (S.795 type)",processes:"Washed, Natural, Raised-bed dried",partners:"Subko (Project 360), Badra Coffee",notes:"Est. 1936 by the Mammen family; circular farming philosophy; 'inner giris' microclimate."},
+  {name:"Riverdale Estate",region:"Yercaud",state:"Tamil Nadu",altFt:"~4,970",altM:"~1,515",varieties:"Arabica",processes:"Natural (Grape), Champagne Fermentation",partners:"Subko, Savorworks",notes:"Pioneer estate in Yercaud; Subko Grape Naturals and Savorworks Phenom."},
+  {name:"Kerehaklu Estate",region:"Aldur, Chikmagalur",state:"Karnataka",altFt:"3,750",altM:"1,143",varieties:"SL-9, Fine Robusta",processes:"Thermal Shock Washed, Red Honey, Pichia Natural, Sequential Culture",partners:"Toise, QBF, G-Shot, Naivo",notes:"Father-son (Ajoy & Prannoy); research-forward; new microlots every year."},
+  {name:"Maverick & Farmer Estate",region:"Pollibetta",state:"Karnataka",altFt:"~3,000",altM:"~914",varieties:"Arabica + Robusta",processes:"Natural, Honey, Washed, Cold Smoked",partners:"Maverick & Farmer (own brand)",notes:"140-acre estate in Coorg; daily roasting in Bangalore."},
+  {name:"VLGE Cooperative",region:"Paderu",state:"Andhra Pradesh",altFt:"~2,600",altM:"~800",varieties:"Arabica (tribal)",processes:"Hand Washed (Gurram)",partners:"Subko",notes:"Tribal farmer cooperative; holistic community initiative by Subko."},
+  {name:"Balanoor Estate",region:"Sakleshpur",state:"Karnataka",altFt:"~3,500",altM:"~1,067",varieties:"Chandragiri, Vontekad Arabica",processes:"Washed, Honey",partners:"Naivo",notes:"Naivo sources both washed Chandragiri and honey-process Vontekad."},
+  {name:"Baarbara Estate",region:"Bababudangiri",state:"Karnataka",altFt:"4,500–5,000",altM:"1,372–1,524",varieties:"Arabica AAA",processes:"Natural (Dual-Phase)",partners:"Naivo",notes:"Very high altitude AAA-grade; Naivo Berry Dawn Dual-Phase Naturals."},
+  {name:"Dreamhill Estate",region:"Koraput, Eastern Ghats",state:"Odisha",altFt:"~2,000",altM:"~600",varieties:"Arabica (tribal shade-grown)",processes:"Natural (batch-roasted)",partners:"Dreamhill Coffee (own)",notes:"Tribal families; rain-fed organic; roastery at Saptagiri; own-brand roaster."},
+  {name:"Corridor Seven Source",region:"Chandradhrona Mountain",state:"Karnataka",altFt:"5,000",altM:"1,524",varieties:"Arabica AA",processes:"Washed (16h ferment, 10d sun)",partners:"Corridor Seven",notes:"Among the highest-altitude estates in India; mist-grown on Western Ghats."},
+  {name:"Araku Tribal Cooperative",region:"Araku Valley",state:"Andhra Pradesh",altFt:"~3,000",altM:"900–1,100",varieties:"S.795, Sln.4, Cauvery Arabica",processes:"Natural, Washed",partners:"Various; GI certified",notes:"GI certified; tribal organic cultivation; Eastern Ghats; community-led."},
+  {name:"Dima Hasao farms (Assam)",region:"Dima Hasao",state:"Assam",altFt:"~2,000–3,000",altM:"600–900",varieties:"Arabica (NE varieties)",processes:"Traditional Natural",partners:"Subko (Project Seven Sisters)",notes:"Northeast India origin; Subko's Seven Sisters project bringing NE to specialty."},
+  // SICC farms
+  {name:"Ghattadahally Estate",region:"Chikmagalur",state:"Karnataka",altFt:"~3,500",altM:"~1,067",varieties:"Chandragiri Arabica",processes:"Washed",partners:"SICC",notes:"SICC green coffee partner; part of 20+ farm network."},
+  {name:"Madhu Agro",region:"Chikmagalur",state:"Karnataka",altFt:"~3,500",altM:"~1,067",varieties:"Chandragiri, SLN 5B Arabica",processes:"Washed, Honey Sun Dried",partners:"SICC",notes:"SICC: both Chandragiri washed and SLN 5B honey-process lots."},
+  {name:"Mooley Manay",region:"Chikmagalur",state:"Karnataka",altFt:"~3,500",altM:"~1,067",varieties:"Excelsa",processes:"Double Fermented Black Honey",partners:"SICC, Maverick & Farmer",notes:"Rare Excelsa variety; double-fermented black honey process."},
+  {name:"Attikan Estate",region:"Sakleshpur",state:"Karnataka",altFt:"~3,000",altM:"~914",varieties:"Catimor Arabica",processes:"Washed",partners:"SICC",notes:"Disease-resistant Catimor; SICC green coffee partner."},
+  {name:"Craigmore Kattimuttu",region:"Nilgiris",state:"Tamil Nadu",altFt:"~4,500",altM:"~1,372",varieties:"Old Peridinia CxR Robusta",processes:"Natural",partners:"SICC",notes:"Nilgiri Robusta natural; SICC green coffee export partner."},
+  {name:"Sai Ashirwad",region:"Chikmagalur",state:"Karnataka",altFt:"~3,200",altM:"~975",varieties:"Old Peridinia CxR Robusta",processes:"84 Hours Fermented Natural",partners:"SICC",notes:"Extended-ferment Robusta natural; SICC partner."},
+  {name:"Poomale Estate (BEWILD)",region:"Wayanad",state:"Kerala",altFt:"~2,300",altM:"~700",varieties:"Fine Robusta",processes:"Anoxic Natural",partners:"Naivo",notes:"Fine Robusta specialty from Kerala; clove, jackfruit, nutmeg notes."},
+  {name:"Koraput tribal farms (Kruti)",region:"Koraput",state:"Odisha",altFt:"~2,000",altM:"~600",varieties:"Arabica",processes:"Natural",partners:"Kruti Coffee",notes:"Tribal single origin from Koraput; Eastern Ghats; Kruti Coffee brand."},
+];
+
+const roasters = [
+  {name:"Agastya Coffee",city:"Bangalore",style:"Estate single origin, farm-direct",products:"Palace Field Estate Washed",url:"agastyacoffee.com"},
+  {name:"Hunkal Estate Coffee",city:"Chikmagalur",style:"Estate coffee (own farm), direct-to-consumer",products:"Aranya Gold, Tiger Reserve",url:"hunkalestatecoffee.com"},
+  {name:"Subko Coffee Roasters",city:"Mumbai / Bangalore",style:"Specialty microlots, SCA 85+, direct trade, 4th wave social impact",products:"Project Pearl, Project 360, Seven Sisters, VLGE",url:"subko.coffee"},
+  {name:"Third Wave Coffee Roasters",city:"Bangalore (pan-India)",style:"Approachable specialty, own farms, single origin + blends",products:"Chikmagalur SO, Bababudangiri SO, Monsoon Malabar",url:"thirdwavecoffeeroasters.com"},
+  {name:"Maverick & Farmer",city:"Bangalore (estate: Coorg)",style:"Farm-to-cup, experimental, daily roasting, 140-acre estate",products:"Ol' Smoky, Lion's Mane, Modur Naturals, Mooley Manay",url:"maverickandfarmer.com"},
+  {name:"Corridor Seven Coffee Roasters",city:"Nagpur, Maharashtra",style:"Specialty Indian SO, Q-Grader led, award-winning (2× National Champion)",products:"Chandradhrona Arabica AA, Meghalaya origins",url:"corridorseven.coffee"},
+  {name:"Savorworks Roasters",city:"Delhi",style:"Specialty, ethical sourcing, cacao + coffee",products:"Phenom (Champagne), Blue Sky, Riverdale, Vienna Dark",url:"savorworksroasters.com"},
+  {name:"Genetics Coffee",city:"Bangalore",style:"Experimental / 4th wave: barrel aged, fermentation lab",products:"SL-28 Thermal Shock, Excelsa Sequential, Jack Sparrow Rum Barrel",url:"genetics.coffee"},
+  {name:"Naivo Coffee Company",city:"Bangalore",style:"Specialty multi-estate, Indian + international, Ratnagiri Vault",products:"Evanescence, Berry Dawn, Dragon Jam, BEWILD Robusta",url:"naivo.in"},
+  {name:"Toise Coffee",city:"Bangalore / Goa",style:"Specialty single origin, named-character range (The Enchanter, The Rager…)",products:"The Enchanter (SL-9), The Charmer, Live Wire, The Oddball",url:"toise.coffee"},
+  {name:"QBF Coffee",city:"India",style:"Specialty microlot, estate-specific research lots",products:"Kerehaklu Sequential Culture Washed",url:"qbfcoffee.com"},
+  {name:"G-Shot Coffee Roastery",city:"India",style:"Specialty estate microlots",products:"Kerehaklu Red Honey Mavinahatti",url:"gshotcoffeeroastery.com"},
+  {name:"Kumaradhara Coffee",city:"Bangalore (est. 1972)",style:"Traditional + specialty (Kanakadhara specialty line)",products:"Basant Bahar, Thogarihunkal HSD, MNEB, Peaberry, Monsoon Malabar",url:"kumaradharacoffee.com"},
+  {name:"Devan's",city:"Bangalore",style:"Estate + imported; traditional + modern; tea + coffee",products:"Arabica Peaberry, MNEB, Blends, Capsules",url:"devans.in"},
+  {name:"Badra Coffee",city:"Chikmagalur (own estates)",style:"Estate-direct; award-winning Arabica and Robusta",products:"Temple Mountain, Kerkeicoondah Blend",url:"badracoffee.com"},
+  {name:"SICC (South India Coffee Co.)",city:"Chikmagalur",style:"Green coffee exporter / processor, 20+ partner farms",products:"Chandragiri, SLN 5B, Excelsa, Old Peridinia Robusta lots",url:"sicc.coffee"},
+  {name:"Marc's Coffees",city:"India",style:"Single estate, Coorg focus",products:"Pranoy's Pride",url:"marcscoffees.com"},
+  {name:"Kruti Coffee",city:"Koraput, Odisha",style:"Tribal single origin, Eastern Ghats, social enterprise",products:"Koraput Arabica single origins",url:"kruticoffee.com"},
+  {name:"Dreamhill Coffee",city:"Koraput, Odisha",style:"Estate-roaster; tribal shade-grown, Eastern Ghats, batch-roasted",products:"Koraput Arabica (batch-roasted)",url:"dreamhillcoffee.com"},
+  {name:"Odd Coffee",city:"India",style:"Specialty, single origin curation",products:"Curated single origins",url:"oddcoffee.in"},
+  {name:"Bloom Coffee Roasters",city:"India",style:"Small-batch specialty",products:"Specialty single origins",url:"bloomcoffeeroasters.in"},
+  {name:"Halflight Coffee",city:"India",style:"Light roast specialty",products:"Light roast single origins",url:"halflightcoffee.com"},
+  {name:"Toffee Coffee Roasters",city:"India",style:"Specialty, single origin",products:"Single origins",url:"toffeecoffeeroasters.com"},
+  {name:"11 Grams",city:"Bangalore (MG Road)",style:"Specialty + international origins; cafe + retail",products:"Ethiopia Yirgacheffe, Brazil Santos, Colombia blends",url:"11grams.in"},
+  {name:"Caffinary",city:"India",style:"Specialty",products:"Specialty coffees",url:"caffinary.com"},
+  {name:"First Coffee",city:"India",style:"Specialty retail",products:"Shop coffees",url:"firstcoffee.co.in"},
+  {name:"First Crack Coffee Roasters",city:"India",style:"Specialty roaster",products:"Roasted coffees",url:"firstcrackcoffeeroasters.com"},
+  {name:"Broot Coffee",city:"India",style:"Innovative specialty",products:"Specialty coffees",url:"brootcoffee.com"},
+  {name:"El Bueno Coffee",city:"India",style:"Single estate",products:"Single estate coffees",url:"elbuenocoffee.com"},
+  {name:"Sutracoffee",city:"India",style:"Specialty, single origin",products:"Single origins",url:"sutracoffee.com"},
+  {name:"Bombay Island Coffee",city:"Mumbai",style:"Specialty blends + single origin",products:"Medium-Dark Taster Pack",url:"bombayisland.com"},
+  {name:"Siolim Coffee",city:"Goa",style:"Specialty, Goa-based",products:"Specialty coffees",url:"siolim.coffee"},
+  {name:"Paul John Caffeine",city:"India",style:"Specialty",products:"Specialty coffees",url:"pauljohncaffeine.com"},
+  {name:"Total Coffee",city:"India",style:"Marketplace; green + roasted; Indian + international",products:"SOSE range, green bean lots",url:"total.coffee"},
+  {name:"The Caffeine Baar",city:"India",style:"Specialty cafe + retail",products:"Coffee range",url:"thecaffeinebaar.com"},
+];
+
+const varieties = [
+  {name:"Chandragiri",species:"Arabica",family:"Hybrid (Cauvery × Devamachy)",altitude:"900–1,400 m",regions:"Chikmagalur, Coorg, Karnataka",flavour:"Balanced, chocolaty, mild sweetness, low acidity",resistance:"High (rust-resistant)",notes:"Award-winning; widely planted; most commonly seen variety across the list"},
+  {name:"S.795 (Selection 795)",species:"Arabica",family:"Kent × S.288 hybrid",altitude:"900–1,600 m",regions:"Karnataka, Tamil Nadu, Andhra Pradesh",flavour:"Full body, medium acidity, earthy, chocolate, spice",resistance:"Moderate",notes:"Most widely planted Arabica in India; Araku Valley grows this variety"},
+  {name:"SL-9 (Selection 9)",species:"Arabica",family:"Indian selection",altitude:"1,000–1,500 m",regions:"Chikmagalur (Kerehaklu, Aldur)",flavour:"Balanced, prunes, honey, lychee, jasmine, sweet aromats",resistance:"Moderate",notes:"Toise Enchanter, Naivo Evanescence, G-Shot Red Honey — all from Kerehaklu at 3,750 ft"},
+  {name:"SL-28",species:"Arabica",family:"Selection from Tanganyika",altitude:"1,200–1,800 m",regions:"Chikmagalur (Genetics Coffee)",flavour:"Cranberry, litchi, rose, dark chocolate; vibrant acidity",resistance:"Low (rust-susceptible)",notes:"Genetics Coffee SL-28 Thermal Shock and CM Pulp Natural — showpiece variety"},
+  {name:"Catuai",species:"Arabica",family:"Mundo Novo × Caturra (Brazil)",altitude:"1,000–1,600 m",regions:"Chikmagalur (Ratnagiri Estate)",flavour:"Clean, tropical fruits, red berries, bright acidity",resistance:"Moderate",notes:"Kumaradhara Basant Bahar; Subko Project Pearl — Ratnagiri Estate (Ashok Patre)"},
+  {name:"Catimor",species:"Arabica",family:"Timor Hybrid × Caturra",altitude:"800–1,500 m",regions:"Karnataka (Attikan, SICC partner farms)",flavour:"Mild, nutty, slightly earthy; good body",resistance:"High (rust-resistant)",notes:"SICC Attikan estate; disease-tolerant workhorse variety"},
+  {name:"Kent",species:"Arabica",family:"Typica selection (India, 1920)",altitude:"900–1,600 m",regions:"Karnataka, Tamil Nadu, Nilgiris",flavour:"Fruity, spicy notes, sharp acidity",resistance:"Moderate",notes:"One of India's oldest cultivated selections; named after L.P. Kent; went to Kenya + Tanzania"},
+  {name:"Mysore Nuggets Extra Bold (MNEB)",species:"Arabica",family:"Typica group",altitude:"900–1,600 m",regions:"Mysore / Chikmagalur, Karnataka",flavour:"Rich, full-bodied, mild acidity, nutty, chocolatey",resistance:"Moderate",notes:"Kumaradhara, Devan's; GI tagged; large bold beans; classic Indian grade"},
+  {name:"Vontekad",species:"Arabica",family:"Indian selection",altitude:"900–1,500 m",regions:"Sakleshpur, Karnataka (Balanoor Estate)",flavour:"Citrus blossom, golden raisin, honeydew",resistance:"Moderate",notes:"Naivo Balanoor Vontekad Honey — a lesser-known variety with distinct honey-process notes"},
+  {name:"Cauvery (Catimor variant)",species:"Arabica",family:"Catimor sub-selection India",altitude:"900–1,400 m",regions:"Araku Valley AP; Karnataka",flavour:"Medium body, moderate acidity, mild spice",resistance:"High",notes:"Grown by Araku tribal cooperatives; bred for disease resistance in the Indian climate"},
+  {name:"S.274 (Robusta)",species:"Robusta",family:"Coffea canephora",altitude:"500–900 m",regions:"Karnataka (Coorg, Chikmagalur), Kerala",flavour:"Bold, earthy, strong, low acidity, heavy body",resistance:"Very high",notes:"Standard Indian Robusta; backbone of South Indian filter blends and espresso blends"},
+  {name:"Old Peridinia CxR",species:"Robusta",family:"C. canephora × C. congensis",altitude:"500–800 m",regions:"Coorg, Tamil Nadu, Nilgiris",flavour:"Intense aroma, full-bodied, neutral, low acid",resistance:"Very high",notes:"SICC: Craigmore, Upper Udaya, Sai Ashirwad, Sirangalli — common in export green coffee"},
+  {name:"Fine Robusta",species:"Robusta",family:"Selected Robusta clones",altitude:"700–1,000 m",regions:"Kerehaklu, Poomale (Wayanad), Baarbara",flavour:"Cashews, barley sugar, ginger, white pepper; complex for Robusta",resistance:"High",notes:"Naivo: Kerehaklu Pichia Naturals; BEWILD Poomale — shows specialty potential for Robusta"},
+  {name:"Excelsa (Liberica var. dewevrei)",species:"Excelsa",family:"Coffea liberica var. dewevrei",altitude:"500–900 m",regions:"Kerala, Karnataka (Mooley Manay, SICC)",flavour:"Dark berries, dried prunes, nougat, black raisin; fruity-earthy",resistance:"High",notes:"SICC Mooley Manay; Genetics Coffee Excelsa; Toise Oddball — rare and unusual species"},
+  {name:"Monsoon Malabar AA",species:"Arabica",family:"Monsooned (any Arabica base)",altitude:"Originally 900–1,400 m",regions:"Malabar Coast, Kerala / Karnataka",flavour:"Earthy, bold, musty, low acidity, heavy body; unique",resistance:"N/A (post-harvest)",notes:"Exposed to monsoon winds 12–16 weeks; Genetics, Third Wave, Kumaradhara all carry this"},
+];
+
+const processes = [
+  {name:"Washed (Wet Process)",category:"Traditional",desc:"Cherry pulped, mucilage fermented off in water tanks, washed, then dried on raised beds or patios.",flavour:"Clean, bright, high acidity — highlights the inherent terroir and variety character.",examples:"Palace Field (Agastya), Balanoor Chandragiri (Naivo), VLGE Gurram (Subko), SICC multiple estates"},
+  {name:"Natural (Dry Process)",category:"Traditional",desc:"Whole cherry dried intact in the sun; the bean absorbs fruit sugars throughout drying.",flavour:"Sweet, fruity, heavy body, wine-like complexity — adds a layer the bean alone cannot provide.",examples:"Aranya Gold (Hunkal), Bisal Munti (SICC), Project Salawara (Subko), Modur Naturals (M&F)"},
+  {name:"Honey / Pulped Natural",category:"Traditional",desc:"Cherry pulped but mucilage left on during drying. Yellow, Red, and Black honey refer to how much mucilage remains.",flavour:"Balanced acidity and sweetness; syrupy mouthfeel; stone fruit depending on honey level.",examples:"Red Honey Kerehaklu (G-Shot), Black Honey Project 360 (Subko), Vontekad Honey (Naivo)"},
+  {name:"Honey Sun Dried (HSD)",category:"Traditional",desc:"Honey process with sun drying on raised beds — common in Chikmagalur estates.",flavour:"Sweet, caramel, medium body — the classic estate honey expression.",examples:"Thogarihunkal HSD (Kumaradhara), Madhu Agro SLN 5B (SICC)"},
+  {name:"Monsooned (Malabar)",category:"Traditional",desc:"Green beans stored and exposed to southwest monsoon winds for 12–16 weeks in open-sided warehouses on the Malabar Coast.",flavour:"Earthy, bold, musty, woody, extremely low acidity, very heavy body.",examples:"Monsoon Malabar AA (Genetics, Third Wave, Kumaradhara, Devan's)"},
+  {name:"Anaerobic Fermentation",category:"4th Wave",desc:"Coffee cherries or pulped beans fermented in sealed tanks without oxygen, encouraging specific microorganisms.",flavour:"Intense, complex, tropical / exotic fruit, enhanced sweetness — flavours not typical of the variety.",examples:"Project Pearl (Subko), Kolli Berri Dragon Jam (Naivo), Ratnagiri lots (various)"},
+  {name:"Carbonic Maceration (CM)",category:"4th Wave",desc:"Whole cherries placed in sealed CO₂-filled tanks — mimics winemaking's carbonic maceration technique.",flavour:"Vibrant, wine-like, fruity, bright acidity; produces flavours unlike conventional coffee.",examples:"SL-28 CM Pulp Natural (Genetics), Wat-o-Melon CM Honey (Genetics)"},
+  {name:"Thermal Shock Washed",category:"4th Wave",desc:"Pulped, fermented with a starter culture, temperature raised in a controlled manner at the end, then dried on raised beds in a polyhouse.",flavour:"Lychee/jasmine fragrance → prunes in cup → bright acidity on cooling; syrupy body.",examples:"The Enchanter – Kerehaklu SL-9 (Toise), SL-28 Thermal Shock (Genetics)"},
+  {name:"Sequential Culture / Yeast Process",category:"4th Wave",desc:"Multi-stage fermentation using specific microbial cultures applied in sequence — each stage adds a different flavour dimension.",flavour:"Layered complexity; floral + fruity + sweet notes arriving in successive waves.",examples:"Project Pearl Culture Natural (Subko), Blossom Washed 90h (Genetics), Evanescence Kerehaklu (Naivo)"},
+  {name:"Pichia Yeast Fermentation",category:"4th Wave",desc:"Pichia kudriavzevii yeast inoculated into the ferment; a non-Saccharomyces yeast known for fruity ester production.",flavour:"Tropical fruit, passion fruit, lychee, clean ferment — fruit-forward without heaviness.",examples:"Project Pearl Pichia Espresso (Subko), Kerehaklu Pichia Fine Robusta (Naivo)"},
+  {name:"Champagne Fermentation",category:"4th Wave",desc:"Yeast strains associated with champagne production used in a sealed fermentation tank.",flavour:"Effervescent character, bright floral, elegant fine acidity — very refined and delicate.",examples:"Phenom – Riverdale Estate (Savorworks)"},
+  {name:"Fruit Fermented",category:"4th Wave",desc:"Specific fruit (pineapple, cashew, watermelon) added to the fermentation tank to introduce specific flavour compounds.",flavour:"Pronounced note of the chosen fruit; exotic, jam-like, often tropical.",examples:"Paradise – Pineapple (Genetics), Mohabbat – Cashew Fruit (Genetics), Wat-o-Melon (Genetics)"},
+  {name:"Barrel Aged (Rum / Whiskey)",category:"4th Wave",desc:"Roasted beans aged inside spirit barrels — rum or whiskey — which infuse the beans with the spirit's flavour compounds.",flavour:"Spirit notes (rum, whiskey, oak), enhanced body, sweet warmth, long finish.",examples:"Jack Sparrow – Rum Barrel (Genetics), Treasure – Whiskey Barrel (Genetics)"},
+  {name:"Anoxic Natural",category:"4th Wave",desc:"Natural process carried out in an oxygen-deprived environment — similar to anaerobic but with whole cherries and no liquid.",flavour:"Rich, spice-forward (clove, nutmeg), intense tropical fruit; deeper than standard natural.",examples:"BEWILD – Poomale Anoxic Naturals Fine Robusta (Naivo)"},
+  {name:"Dual-Phase Natural",category:"4th Wave",desc:"Two distinct natural fermentation phases, each with different parameters, applied sequentially before drying.",flavour:"Layered fruit complexity — strawberry + dark berry + clove, each phase contributing.",examples:"Berry Dawn – Baarbara Dual-Phase Naturals (Naivo)"},
+  {name:"Double Fermented Black Honey",category:"4th Wave",desc:"Two complete fermentation cycles with all mucilage retained throughout (Black Honey level).",flavour:"Very sweet, dark fruit, almost wine-like, heavy body — the richest honey variant.",examples:"Mooley Manay Excelsa (SICC)"},
+  {name:"84-Hour Fermented Natural",category:"4th Wave",desc:"Extended natural fermentation held for 84 hours before drying — far longer than conventional naturals.",flavour:"Intense fruit, controlled complexity, deep layering — high skill required to avoid defects.",examples:"Sai Ashirwad Old Peridinia CxR (SICC)"},
+  {name:"Cold Smoked",category:"Experimental",desc:"Post-roast cold smoking treatment applied to already-roasted beans using cold smoke — not heat.",flavour:"Smoky overlay on the base coffee character — savory, unique, polarising.",examples:"Ol' Smoky – Cold Smoked Coffee (Maverick & Farmer)"},
+  {name:"Koji Ferment",category:"Experimental",desc:"Aspergillus oryzae (koji mold, used in sake and miso) applied to the fermentation — brings Japanese food science to coffee.",flavour:"Umami-adjacent sweetness, unusual savory-sweet complexity, rice wine notes.",examples:"Koji Ferment 52h (Genetics Coffee)"},
+];
+
+// ═══════════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+
+function roastClass(roast) {
+  const r = (roast||'').toLowerCase();
+  if (r.includes('light')) return 'light';
+  if (r.includes('dark')) return 'dark';
+  return 'medium';
+}
+
+function processClass(proc) {
+  const p = (proc||'').toLowerCase();
+  if (p.includes('washed')) return 'light';
+  if (p.includes('natural') || p.includes('honey')) return 'medium';
+  return 'dark';
+}
+
+function openModal(eyebrow, title, stripe, bodyHtml) {
+  document.getElementById('modal-eyebrow').textContent = eyebrow;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-stripe').className = 'modal-stripe ' + stripe;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-bg').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('open');
+}
+
+// ── PRODUCTS ──
+function renderProducts(data) {
+  const grid = document.getElementById('prod-grid');
+  document.getElementById('prod-count').textContent = `${data.length} product${data.length!==1?'s':''}`;
+  if (!data.length) { grid.innerHTML = '<div class="empty-state"><p>No coffees match your filters.</p></div>'; return; }
+  grid.innerHTML = data.map((p,i) => `
+    <div class="card" onclick="showProduct(${products.indexOf(p)})">
+      <div class="card-stripe ${roastClass(p.roast)}"></div>
+      <div class="card-body">
+        <div class="card-tags">
+          ${p.variety ? `<span class="tag species">${p.variety}</span>` : ''}
+          ${p.roast   ? `<span class="tag roast">${p.roast}</span>` : ''}
+          ${p.process ? `<span class="tag process">${p.process.split(',')[0].split('(')[0].trim()}</span>` : ''}
+          ${p.altitude? `<span class="tag altitude">${p.altitude}</span>` : ''}
+        </div>
+        <h3 class="card-title">${p.name}</h3>
+        <p class="card-subtitle">${p.roaster} · ${p.region}, ${p.state}</p>
+        <p class="card-notes">${p.notes.substring(0,120)}${p.notes.length>120?'…':''}</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-alt">${p.estate}</span>
+        <span class="card-link">${p.url.replace('www.','')}</span>
+      </div>
+    </div>`).join('');
+}
+
+function showProduct(idx) {
+  const p = products[idx];
+  openModal(p.roaster, p.name, roastClass(p.roast), `
+    <div class="modal-grid">
+      <div class="modal-field"><label>Estate / Origin</label><p>${p.estate}</p></div>
+      <div class="modal-field"><label>Region</label><p>${p.region}, ${p.state}</p></div>
+      <div class="modal-field"><label>Variety</label><p>${p.variety}</p></div>
+      <div class="modal-field"><label>Altitude</label><p>${p.altitude}</p></div>
+      <div class="modal-field"><label>Process</label><p>${p.process}</p></div>
+      <div class="modal-field"><label>Roast Level</label><p>${p.roast}</p></div>
+    </div>
+    <div class="modal-notes">${p.notes}</div>
+    <div class="modal-url"><a href="https://${p.url}" target="_blank">↗ Visit ${p.url}</a></div>`);
+}
+
+// ── ESTATES ──
+function renderEstates(data) {
+  const grid = document.getElementById('est-grid');
+  document.getElementById('est-count').textContent = `${data.length} estate${data.length!==1?'s':''}`;
+  if (!data.length) { grid.innerHTML = '<div class="empty-state"><p>No estates match your filters.</p></div>'; return; }
+  grid.innerHTML = data.map(e => `
+    <div class="card" onclick="showEstate(${estates.indexOf(e)})">
+      <div class="card-stripe estate"></div>
+      <div class="card-body">
+        <div class="card-tags">
+          <span class="tag region">${e.region}</span>
+          <span class="tag altitude">${e.altM} m</span>
+          ${e.state !== 'Karnataka' ? `<span class="tag">${e.state}</span>` : ''}
+        </div>
+        <h3 class="card-title">${e.name}</h3>
+        <p class="card-subtitle">${e.varieties}</p>
+        <p class="card-notes">${e.notes.substring(0,120)}${e.notes.length>120?'…':''}</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-alt">${e.processes.split(',')[0].trim()}</span>
+        <span class="card-link">${e.partners.split(',')[0].trim()}</span>
+      </div>
+    </div>`).join('');
+}
+
+function showEstate(idx) {
+  const e = estates[idx];
+  openModal(e.state, e.name, 'estate', `
+    <div class="modal-grid">
+      <div class="modal-field"><label>Region</label><p>${e.region}, ${e.state}</p></div>
+      <div class="modal-field"><label>Altitude</label><p>${e.altFt} ft / ${e.altM} m</p></div>
+      <div class="modal-field"><label>Varieties Grown</label><p>${e.varieties}</p></div>
+      <div class="modal-field"><label>Roaster Partners</label><p>${e.partners}</p></div>
+    </div>
+    <div class="modal-field" style="margin-bottom:0.8rem"><label>Processing Methods</label><p>${e.processes}</p></div>
+    <div class="modal-notes">${e.notes}</div>`);
+}
+
+// ── ROASTERS ──
+function renderRoasters(data) {
+  const grid = document.getElementById('roas-grid');
+  document.getElementById('roas-count').textContent = `${data.length} roaster${data.length!==1?'s':''}`;
+  if (!data.length) { grid.innerHTML = '<div class="empty-state"><p>No roasters match your search.</p></div>'; return; }
+  grid.innerHTML = data.map(r => `
+    <div class="card" onclick="showRoaster(${roasters.indexOf(r)})">
+      <div class="card-stripe roaster"></div>
+      <div class="card-body">
+        <div class="card-tags">
+          <span class="tag region">${r.city}</span>
+        </div>
+        <h3 class="card-title">${r.name}</h3>
+        <p class="card-subtitle">${r.style.substring(0,80)}${r.style.length>80?'…':''}</p>
+        <p class="card-notes">${r.products}</p>
+      </div>
+      <div class="card-footer">
+        <span></span>
+        <a class="card-link" href="https://${r.url}" target="_blank" onclick="event.stopPropagation()">↗ ${r.url}</a>
+      </div>
+    </div>`).join('');
+}
+
+function showRoaster(idx) {
+  const r = roasters[idx];
+  openModal(r.city, r.name, 'roaster', `
+    <div class="modal-grid">
+      <div class="modal-field"><label>Based in</label><p>${r.city}</p></div>
+      <div class="modal-field"><label>Website</label><p><a href="https://${r.url}" target="_blank">${r.url}</a></p></div>
+    </div>
+    <div class="modal-field" style="margin-bottom:0.8rem"><label>Style / Focus</label><p>${r.style}</p></div>
+    <div class="modal-notes">Notable products: ${r.products}</div>
+    <div class="modal-url"><a href="https://${r.url}" target="_blank">↗ Visit ${r.url}</a></div>`);
+}
+
+// ── VARIETIES TABLE ──
+function renderVarieties(data) {
+  const tbody = document.getElementById('var-tbody');
+  if (!data.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:3rem;font-style:italic;color:#9b5e3a;">No varieties match.</td></tr>'; return; }
+  tbody.innerHTML = data.map(v => `
+    <tr>
+      <td>${v.name}</td>
+      <td><span class="pill ${v.species.toLowerCase()}">${v.species}</span></td>
+      <td style="white-space:nowrap">${v.altitude}</td>
+      <td>${v.regions}</td>
+      <td style="font-style:italic">${v.flavour}</td>
+      <td>${v.resistance}</td>
+    </tr>`).join('');
+}
+
+// ── PROCESSES ──
+function renderProcesses(data) {
+  const grid = document.getElementById('proc-grid');
+  if (!data.length) { grid.innerHTML = '<div class="empty-state"><p>No methods match.</p></div>'; return; }
+  const catColor = {Traditional:'medium', '4th Wave':'light', Experimental:'dark'};
+  grid.innerHTML = data.map(p => `
+    <div class="card" style="cursor:default">
+      <div class="card-stripe ${catColor[p.category]||'medium'}"></div>
+      <div class="card-body">
+        <div class="card-tags">
+          <span class="tag process">${p.category}</span>
+        </div>
+        <h3 class="card-title">${p.name}</h3>
+        <p class="card-subtitle" style="margin-bottom:0.6rem">${p.desc}</p>
+        <p class="card-notes"><strong style="font-style:normal;font-size:0.72rem;font-family:'DM Mono',monospace;letter-spacing:0.08em;text-transform:uppercase;color:#9b5e3a;">Flavour:</strong> ${p.flavour}</p>
+      </div>
+      <div class="card-footer">
+        <span class="card-alt" style="font-size:0.7rem;font-style:italic">${p.examples.substring(0,70)}…</span>
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════
+// FILTERING
+// ═══════════════════════════════════════════════════════════
+
+function filterProducts() {
+  const q     = document.getElementById('prod-search').value.toLowerCase();
+  const reg   = document.getElementById('prod-region').value.toLowerCase();
+  const roast = document.getElementById('prod-roast').value.toLowerCase();
+  const proc  = document.getElementById('prod-process').value.toLowerCase();
+  renderProducts(products.filter(p => {
+    const text = `${p.name} ${p.roaster} ${p.estate} ${p.notes} ${p.variety}`.toLowerCase();
+    const matchQ    = !q    || text.includes(q);
+    const matchReg  = !reg  || (p.region+' '+p.state).toLowerCase().includes(reg.replace('coorg / kodagu','coorg'));
+    const matchRoast= !roast|| p.roast.toLowerCase().includes(roast);
+    const matchProc = !proc || (() => {
+      const pp = p.process.toLowerCase();
+      if (proc==='washed')      return pp.includes('washed') && !pp.includes('natural');
+      if (proc==='natural')     return pp.includes('natural');
+      if (proc==='honey')       return pp.includes('honey');
+      if (proc==='anaerobic')   return pp.includes('anaerobic') || pp.includes('culture') || pp.includes('pichia') || pp.includes('thermal') || pp.includes('anoxic');
+      if (proc==='monsooned')   return pp.includes('monsoon');
+      if (proc==='barrel aged') return pp.includes('barrel') || pp.includes('aged');
+      if (proc==='experimental')return pp.includes('smok') || pp.includes('barrel') || pp.includes('aged') || pp.includes('pineapple') || pp.includes('cashew');
+      return pp.includes(proc);
+    })();
+    return matchQ && matchReg && matchRoast && matchProc;
+  }));
+}
+
+function filterEstates() {
+  const q   = document.getElementById('est-search').value.toLowerCase();
+  const st  = document.getElementById('est-state').value;
+  const vari= document.getElementById('est-variety').value.toLowerCase();
+  renderEstates(estates.filter(e => {
+    const text = `${e.name} ${e.region} ${e.notes} ${e.partners}`.toLowerCase();
+    return (!q || text.includes(q)) &&
+           (!st || e.state === st) &&
+           (!vari || e.varieties.toLowerCase().includes(vari));
+  }));
+}
+
+function filterRoasters() {
+  const q = document.getElementById('roas-search').value.toLowerCase();
+  renderRoasters(roasters.filter(r =>
+    `${r.name} ${r.city} ${r.style} ${r.products}`.toLowerCase().includes(q)
+  ));
+}
+
+function filterVarieties() {
+  const sp = document.getElementById('var-species').value;
+  const q  = document.getElementById('var-search').value.toLowerCase();
+  renderVarieties(varieties.filter(v =>
+    (!sp || v.species === sp) &&
+    (!q  || `${v.name} ${v.regions} ${v.flavour} ${v.notes}`.toLowerCase().includes(q))
+  ));
+}
+
+function filterProcesses() {
+  const cat = document.getElementById('proc-cat').value;
+  const q   = document.getElementById('proc-search').value.toLowerCase();
+  renderProcesses(processes.filter(p =>
+    (!cat || p.category === cat) &&
+    (!q   || `${p.name} ${p.desc} ${p.flavour} ${p.examples}`.toLowerCase().includes(q))
+  ));
+}
+
+// ═══════════════════════════════════════════════════════════
+// EVENT WIRING
+// ═══════════════════════════════════════════════════════════
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Filter inputs
+document.getElementById('prod-search').addEventListener('input', filterProducts);
+document.getElementById('prod-region').addEventListener('change', filterProducts);
+document.getElementById('prod-roast').addEventListener('change', filterProducts);
+document.getElementById('prod-process').addEventListener('change', filterProducts);
+document.getElementById('prod-clear').addEventListener('click', () => {
+  document.getElementById('prod-search').value = '';
+  document.getElementById('prod-region').value = '';
+  document.getElementById('prod-roast').value  = '';
+  document.getElementById('prod-process').value= '';
+  filterProducts();
+});
+
+document.getElementById('est-search').addEventListener('input', filterEstates);
+document.getElementById('est-state').addEventListener('change', filterEstates);
+document.getElementById('est-variety').addEventListener('change', filterEstates);
+document.getElementById('est-clear').addEventListener('click', () => {
+  document.getElementById('est-search').value  = '';
+  document.getElementById('est-state').value   = '';
+  document.getElementById('est-variety').value = '';
+  filterEstates();
+});
+
+document.getElementById('roas-search').addEventListener('input', filterRoasters);
+document.getElementById('roas-clear').addEventListener('click', () => {
+  document.getElementById('roas-search').value = '';
+  filterRoasters();
+});
+
+document.getElementById('var-species').addEventListener('change', filterVarieties);
+document.getElementById('var-search').addEventListener('input', filterVarieties);
+document.getElementById('var-clear').addEventListener('click', () => {
+  document.getElementById('var-species').value = '';
+  document.getElementById('var-search').value  = '';
+  filterVarieties();
+});
+
+document.getElementById('proc-cat').addEventListener('change', filterProcesses);
+document.getElementById('proc-search').addEventListener('input', filterProcesses);
+document.getElementById('proc-clear').addEventListener('click', () => {
+  document.getElementById('proc-cat').value    = '';
+  document.getElementById('proc-search').value = '';
+  filterProcesses();
+});
+
+// Modal close
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-bg').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-bg')) closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape') closeModal(); });
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+renderProducts(products);
+renderEstates(estates);
+renderRoasters(roasters);
+renderVarieties(varieties);
+renderProcesses(processes);
+</script>
+</body>
+</html>
